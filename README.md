@@ -1,8 +1,10 @@
-# crocontainer
+# CrocoDashContainer
 
-[![CESM runs in container](https://github.com/CROCODILE-CESM/crocontainer/actions/workflows/container-test.yml/badge.svg)](https://github.com/CROCODILE-CESM/crocontainer/actions/workflows/container-test.yml)
+[![CESM runs in container](https://github.com/CROCODILE-CESM/CrocoDashContainer/actions/workflows/container-test.yml/badge.svg)](https://github.com/CROCODILE-CESM/CrocoDashContainer/actions/workflows/container-test.yml)
 
 Build and run [CrocoDash](https://github.com/CROCODILE-CESM/CrocoDash) regional MOM6 cases in CESM, with no machine port or batch queue.
+
+Formerly crocontainer. From the next image build on, images are published as `ghcr.io/crocodile-cesm/crocodashcontainer`, and still as `ghcr.io/crocodile-cesm/crocontainer` (the name used below) until everything has moved over.
 
 | `ghcr.io/crocodile-cesm/crocontainer:` | Has | MPI tasks |
 |---|---|---|
@@ -26,10 +28,10 @@ podman run --rm -it -v ./inputdata:/root/cesm/inputdata -v ./scratch:/root/cesm/
 
 ```bash
 module load apptainer
-qcmd -l select=1:ncpus=8 -l walltime=01:00:00 -- apptainer build --sandbox $SCRATCH/crocontainer docker://ghcr.io/crocodile-cesm/crocontainer:<image>
+qcmd -l select=1:ncpus=8 -l walltime=01:00:00 -- apptainer build --sandbox $SCRATCH/crocodashcontainer docker://ghcr.io/crocodile-cesm/crocontainer:<image>
 apptainer shell --writable --bind /glade \
   --bind /glade/campaign/cesm/cesmdata/inputdata:/root/cesm/inputdata \
-  --bind $SCRATCH/croc_scratch:/root/cesm/scratch $SCRATCH/crocontainer
+  --bind $SCRATCH/croc_scratch:/root/cesm/scratch $SCRATCH/crocodashcontainer
 ```
 
 ## Run a case
@@ -64,5 +66,15 @@ Then in the container, activate it by full path (`~` is `/root` inside) and set 
 ```bash
 eval "$(micromamba shell hook -s bash)" && micromamba activate /croc/env    # or /glade/work/<you>/croc/env
 ```
+
+## Native macOS, without a container
+
+`ccs_config_cesm1.0.101` (November 2026) adds a generic `macos` CIME machine. Set `CIME_MACHINE=macos`, point `ESMFMKFILE` at an MPI build of ESMF, and CESM builds and runs on a Mac with no container. Its setup is documented at the top of its [`config_machines.xml`](https://github.com/ESMCI/ccs_config_cesm/blob/main/machines/macos/config_machines.xml). It doesn't work with CrocoDash yet:
+
+- `macos` needs `cime6.8.0` or newer. CESM `crocodash` pins `cime6.4.1` and `ccs_config_cesm1.0.87`, and visualCaseGen accepts only cime 6.4.x, so it becomes usable once `crocodash` catches up with ESCOMP CESM.
+- It is gnu-only, so it probably has the same one-task limit as the gnu images here (FMS `mpp_scatter` segfaults under gfortran).
+- conda-forge has the whole Apple Silicon toolchain: gfortran, OpenMPI, netCDF, and `esmf=*=mpi_openmpi*`, which brings a matching PIO. Nothing needs building from source, but this is untested on a Mac.
+
+Until then, run the `latest` or `slim` image in Podman on a Mac.
 
 Building and CI: [`DEVELOPING.md`](DEVELOPING.md). Weekly CESM runs of CrocoDash on Derecho, and their badges: [CrocoDashChecks](https://github.com/CROCODILE-CESM/CrocoDashChecks).

@@ -1,4 +1,4 @@
-# Developing crocontainer
+# Developing CrocoDashContainer
 
 How to use the images: [`README.md`](README.md).
 
@@ -16,10 +16,10 @@ How to use the images: [`README.md`](README.md).
 ## Building
 
 ```bash
-podman build --target slim -t crocontainer:slim .
-podman build --target slim-intel -t crocontainer:slim-intel .
-podman build --target full -t crocontainer:latest .
-podman build --target full --build-arg FULL_BASE=slim-intel -t crocontainer:latest-intel .
+podman build --target slim -t crocodashcontainer:slim .
+podman build --target slim-intel -t crocodashcontainer:slim-intel .
+podman build --target full -t crocodashcontainer:latest .
+podman build --target full --build-arg FULL_BASE=slim-intel -t crocodashcontainer:latest-intel .
 ```
 
 The full images copy the `CrocoDash` submodule; to build against CrocoDash `main`, as CI does, first run `git submodule update --init --remote CrocoDash && git -C CrocoDash submodule update --init --recursive`.

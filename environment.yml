@@ -1,4 +1,4 @@
-name: Crocontainer
+name: CrocoDashContainer
 
 channels:
   - conda-forge
