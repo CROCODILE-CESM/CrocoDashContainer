@@ -122,7 +122,6 @@ RUN cd /workspace/CrocoDash && \
 #  Copy Scripts
 COPY container_scripts/crocodash /usr/local/bin/crocodash
 COPY container_scripts/run_case.sh /workspace/run_case.sh
-COPY container_scripts/panama_demo_setup.sh /workspace/panama_demo_setup.sh
 COPY container_scripts/panama_case_config.yaml /workspace/panama_case_config.yaml
-RUN chmod +x /workspace/run_case.sh /workspace/panama_demo_setup.sh && \
+RUN chmod +x /workspace/run_case.sh && \
     mkdir -p /workspace/bundle

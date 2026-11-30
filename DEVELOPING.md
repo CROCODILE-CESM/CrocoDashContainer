@@ -10,7 +10,7 @@ How to use the images: [`README.md`](README.md).
 | [`container_scripts/cime/`](container_scripts/cime/config_machines.xml) | The CIME machine `ubuntu-latest` (paths, per-compiler settings, MPI launch) and its compiler macros, installed in `/root/.cime`, where it replaces CESM's own |
 | [`container_scripts/apptainer_env.sh`](container_scripts/apptainer_env.sh) | Under Apptainer, keeps the host's `HOME` and `NCAR_HOST` out of the container |
 | [`container_scripts/crocodash`](container_scripts/crocodash) | `crocodash` in the full images: runs the CLI in its env, so the env stays out of `case.build` |
-| [`container_scripts/run_case.sh`](container_scripts/run_case.sh) | The one-command run in the full images; [`panama_demo_setup.sh`](container_scripts/panama_demo_setup.sh) makes its demo case |
+| [`container_scripts/run_case.sh`](container_scripts/run_case.sh) | The one-command run in the full images; with nothing mounted it makes the Panama demo in [`panama_case_config.yaml`](container_scripts/panama_case_config.yaml), which downloads nothing |
 | [`scripts/download_nyf_inputdata.sh`](scripts/download_nyf_inputdata.sh) | Fetches the input data a `DATM%NYF` case needs ([`nyf_inputdata_list.txt`](scripts/nyf_inputdata_list.txt)) |
 
 ## Building
@@ -32,6 +32,7 @@ The full images copy the `CrocoDash` submodule; to build against CrocoDash `main
 ## Things to know
 
 - **Apptainer passes the host's environment in,** and a Docker `ENV` only applies when the host doesn't set the variable. Put settings the build must have (compilers, MPI, ESMF) in the CIME machine's `<environment_variables>`, which win, not in `ENV`.
+- **The machine sets an unlimited stack** (`RLIMIT_STACK`, as CESM's casper machine does): ifx puts local arrays on the stack, and MOM6's `horizontal_viscosity` overflows the default 8 MB on a 4-task Panama case. gfortran puts them on the heap.
 - **Intel libraries reach `cesm.exe` only through the machine's `LD_LIBRARY_PATH`, never `ldconfig`:** several share sonames with Ubuntu's (`libnetcdff.so.7`, `libpnetcdf.so.7`, ...), and the loader cache would hand the Intel ones to a gfortran build.
 - **The machine must turn on ESMF's timing profile** (`ESMF_RUNTIME_PROFILE`). Without the timing file, CIME's timing step fails after the run when GitPython is importable, and `case.submit` errors on a run that succeeded.
 - **`case.submit` reports success even when the run fails** on a machine with no batch system; check `CaseStatus` for `case.run success`, as `run_case.sh` does.

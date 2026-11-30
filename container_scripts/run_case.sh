@@ -4,7 +4,7 @@
 #   1. a CrocoDash YAML config at /workspace/case_config.yaml (its case.caseroot
 #      and case.inputdir must be /workspace/case and /workspace/inputdir);
 #   2. a `crocodash bundle` directory at /workspace/bundle;
-#   3. the built-in Panama demo.
+#   3. the built-in Panama demo, /workspace/panama_case_config.yaml.
 # NTASKS sets the MPI tasks of every component (default 1; more needs the intel
 # image). Output stays in /root/cesm/scratch/case/run.
 #
@@ -26,7 +26,7 @@ elif [[ -n "$(ls -A /workspace/bundle 2>/dev/null)" ]]; then
         --inputdir /workspace/inputdir --cesmroot "${CESMROOT}" \
         --machine ubuntu-latest --project PROJ123 --configure-only --no-input
 else
-    bash /workspace/panama_demo_setup.sh
+    crocodash create --config /workspace/panama_case_config.yaml --override
 fi
 
 cd /workspace/case
