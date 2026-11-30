@@ -1,5 +1,5 @@
 """
-Minimal NYF test case setup for crocontainer reference run.
+Minimal NYF test case setup for a CrocoDashContainer reference run.
 
 Builds the case described in nyf_test_case_config.yaml (a CrocoDash YAML
 case config) — a 10x10 degree flat-bottom regional ocean case using NYF

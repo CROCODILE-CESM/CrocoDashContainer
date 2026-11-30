@@ -1,4 +1,4 @@
-# crocontainer's images, each a --target of this file (see build.yml):
+# CrocoDashContainer's images, each a --target of this file (see build.yml):
 #   slim        what CESM needs to build and run a case: Ubuntu, gfortran,
 #               OpenMPI, netCDF, ESMF, the container's CIME machine, and a
 #               small Python for CIME. You bring CESM and a CrocoDash env.
@@ -79,7 +79,7 @@ ENV CIME_MODEL=cesm \
 COPY container_scripts/cime/config_machines.xml /root/.cime/ubuntu-latest/config_machines.xml
 COPY container_scripts/cime/*.cmake /root/.cime/
 # Under Apptainer, which brings the host's HOME and NCAR_HOST in.
-COPY container_scripts/apptainer_env.sh /.singularity.d/env/91-crocontainer.sh
+COPY container_scripts/apptainer_env.sh /.singularity.d/env/91-crocodashcontainer.sh
 
 # Mount points
 RUN mkdir -p /glade /root/cesm/inputdata /root/cesm/scratch

@@ -8,7 +8,10 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: crocodile-cesm/crocontainer
+  IMAGE_NAME: crocodile-cesm/crocodashcontainer
+  # The repo's old name: its images are pushed too, until everything that
+  # pulls them has moved to IMAGE_NAME.
+  OLD_IMAGE_NAME: crocodile-cesm/crocontainer
   CESM_BRANCH: crocodash
 
 # Each image is a --target of the Dockerfile:
@@ -51,14 +54,16 @@ jobs:
       - name: Tags
         id: tags
         run: |
-          base=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          bases="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} ${{ env.REGISTRY }}/${{ env.OLD_IMAGE_NAME }}"
           sha=${{ github.sha }}
           arch=${{ matrix.arch }}
           on_main=${{ github.ref == 'refs/heads/main' }}
           tags() {  # $1: name, $2: per-commit suffix, $3: moving tag (main only)
             echo "$1<<EOF"
-            echo "$base:sha-$sha-$2"
-            if [[ $on_main == true ]]; then echo "$base:$3"; fi
+            for base in $bases; do
+              echo "$base:sha-$sha-$2"
+              if [[ $on_main == true ]]; then echo "$base:$3"; fi
+            done
             echo EOF
           }
           {
@@ -156,9 +161,10 @@ jobs:
 
       - name: Create multi-arch manifests
         run: |
-          BASE=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           SHA=$(echo ${{ github.sha }} | cut -c1-7)
-          docker buildx imagetools create --tag ${BASE}:latest --tag ${BASE}:sha-${SHA} \
-            ${BASE}:latest-amd64 ${BASE}:latest-arm64
-          docker buildx imagetools create --tag ${BASE}:slim --tag ${BASE}:sha-${SHA}-slim \
-            ${BASE}:slim-amd64 ${BASE}:slim-arm64
+          for BASE in ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} ${{ env.REGISTRY }}/${{ env.OLD_IMAGE_NAME }}; do
+            docker buildx imagetools create --tag ${BASE}:latest --tag ${BASE}:sha-${SHA} \
+              ${BASE}:latest-amd64 ${BASE}:latest-arm64
+            docker buildx imagetools create --tag ${BASE}:slim --tag ${BASE}:sha-${SHA}-slim \
+              ${BASE}:slim-amd64 ${BASE}:slim-arm64
+          done

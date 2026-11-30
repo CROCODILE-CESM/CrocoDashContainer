@@ -1,5 +1,5 @@
   <!--
-  crocontainer's CIME machine. The Dockerfile puts it in CIME's per-user config
+  CrocoDashContainer's CIME machine. The Dockerfile puts it in CIME's per-user config
   (/root/.cime/ubuntu-latest), where it replaces CESM's ubuntu-latest (a
   GitHub-runner machine) for any CESM, so that a case made in the container
   with `crocodash create` builds and runs as it is:
@@ -18,7 +18,7 @@
   which list intel first in COMPILERS.
   -->
   <machine MACH="ubuntu-latest">
-    <DESC>crocontainer: CESM in a container, one node, no batch system</DESC>
+    <DESC>CrocoDashContainer: CESM in a container, one node, no batch system</DESC>
     <OS>LINUX</OS>
     <PROXY/>
     <COMPILERS>gnu</COMPILERS>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download NYF CESM inputdata for use with crocontainer.
+# Download NYF CESM inputdata for use with CrocoDashContainer.
 #
 # Usage:
 #   download_nyf_inputdata.sh [output-dir] [parallel]
