@@ -4,9 +4,9 @@
 
 Build and run [CrocoDash](https://github.com/CROCODILE-CESM/CrocoDash) regional MOM6 cases in CESM, with no machine port or batch queue.
 
-Formerly crocontainer. From the next image build on, images are published as `ghcr.io/crocodile-cesm/crocodashcontainer`, and still as `ghcr.io/crocodile-cesm/crocontainer` (the name used below) until everything has moved over.
+Formerly crocontainer. Its images are also still pushed under the old name, `ghcr.io/crocodile-cesm/crocontainer`, until everything has moved to `ghcr.io/crocodile-cesm/crocodashcontainer`.
 
-| `ghcr.io/crocodile-cesm/crocontainer:` | Has | MPI tasks |
+| `ghcr.io/crocodile-cesm/crocodashcontainer:` | Has | MPI tasks |
 |---|---|---|
 | `latest` | CESM (`crocodash`), CrocoDash `main` and its env | 1 |
 | `latest-intel` | the same, built with Intel (x86-64 only) | many |
@@ -21,14 +21,14 @@ Mount CESM input data at `/root/cesm/inputdata` and a scratch directory at `/roo
 
 ```bash
 podman run --rm -it -v ./inputdata:/root/cesm/inputdata -v ./scratch:/root/cesm/scratch \
-  -v ~/croc:/croc ghcr.io/crocodile-cesm/crocontainer:<image> bash    # ~/croc: slim only
+  -v ~/croc:/croc ghcr.io/crocodile-cesm/crocodashcontainer:<image> bash    # ~/croc: slim only
 ```
 
 **Derecho** (Apptainer; build the sandbox once, then start it in a PBS job with the cores you want):
 
 ```bash
 module load apptainer
-qcmd -l select=1:ncpus=8 -l walltime=01:00:00 -- apptainer build --sandbox $SCRATCH/crocodashcontainer docker://ghcr.io/crocodile-cesm/crocontainer:<image>
+qcmd -l select=1:ncpus=8 -l walltime=01:00:00 -- apptainer build --sandbox $SCRATCH/crocodashcontainer docker://ghcr.io/crocodile-cesm/crocodashcontainer:<image>
 apptainer shell --writable --bind /glade \
   --bind /glade/campaign/cesm/cesmdata/inputdata:/root/cesm/inputdata \
   --bind $SCRATCH/croc_scratch:/root/cesm/scratch $SCRATCH/crocodashcontainer

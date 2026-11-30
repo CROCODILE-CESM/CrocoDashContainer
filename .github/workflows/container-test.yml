@@ -29,11 +29,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull container image
-        run: podman pull --platform linux/amd64 ghcr.io/crocodile-cesm/crocontainer:latest-amd64
+        run: podman pull --platform linux/amd64 ghcr.io/crocodile-cesm/crocodashcontainer:latest-amd64
 
       - name: Verify container environment
         run: |
-          podman run --rm --platform linux/amd64 ghcr.io/crocodile-cesm/crocontainer:latest-amd64 \
+          podman run --rm --platform linux/amd64 ghcr.io/crocodile-cesm/crocodashcontainer:latest-amd64 \
             bash -c "
               /opt/conda/envs/CrocoDash/bin/python -c 'from CrocoDash.case import Case; print(\"CrocoDash OK\")' && \
               test -f /workspace/CESM/cime/scripts/create_newcase && echo 'CESM OK' && \
@@ -88,7 +88,7 @@ jobs:
         run: bash scripts/download_nyf_inputdata.sh ./cesm_nyf_inputdata 8
 
       - name: Pull container image
-        run: podman pull --platform linux/amd64 ghcr.io/crocodile-cesm/crocontainer:${{ matrix.tag }}
+        run: podman pull --platform linux/amd64 ghcr.io/crocodile-cesm/crocodashcontainer:${{ matrix.tag }}
 
       - name: Create scratch directory
         run: mkdir -p cesm_scratch
@@ -106,7 +106,7 @@ jobs:
             -v "${{ github.workspace }}/container_scripts/cime/config_machines.xml:/root/.cime/ubuntu-latest/config_machines.xml" \
             -v "${{ github.workspace }}/container_scripts/panama_case_config.yaml:/workspace/panama_case_config.yaml" \
             -v "${{ github.workspace }}/container_scripts/run_case.sh:/workspace/run_case.sh" \
-            ghcr.io/crocodile-cesm/crocontainer:${{ matrix.tag }} \
+            ghcr.io/crocodile-cesm/crocodashcontainer:${{ matrix.tag }} \
             /bin/bash /workspace/run_case.sh
 
       - name: Upload CESM logs and output
