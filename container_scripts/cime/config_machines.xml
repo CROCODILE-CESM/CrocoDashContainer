@@ -94,4 +94,9 @@
       <env name="I_MPI_FABRICS">shm</env>
       <env name="I_MPI_HYDRA_BOOTSTRAP">fork</env>
     </environment_variables>
+    <!-- ifx puts local arrays on the stack, and MOM6's horizontal_viscosity
+         alone overflows the default 8 MB on a 4-task Panama case. -->
+    <resource_limits>
+      <resource name="RLIMIT_STACK">-1</resource>
+    </resource_limits>
   </machine>

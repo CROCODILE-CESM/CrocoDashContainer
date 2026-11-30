@@ -1,9 +1,10 @@
-# Panama domain (3x3 degrees at 0.05 degrees) — matches the pre-staged
-# GEBCO bathymetry and GLORYS OBC/IC data used by the container CI so it
-# can run end-to-end without live Copernicus Marine credentials.
+# The built-in Panama demo (3x3 degrees at 0.05 degrees) that run_case.sh
+# makes when nothing is mounted, and the weekly CI run. It downloads nothing:
+# a flat bottom and CrocoDash's synthetic reference ocean for the initial and
+# boundary conditions.
 #
-# Edit this file to change the domain, resolution, vertical grid, or
-# compset. See container_scripts/case_setup.py for how it's loaded.
+# A starting point for your own case: set a real bathymetry (topo.source) and
+# forcing product (forcings), and mount it at /workspace/case_config.yaml.
 
 grid:
   resolution: 0.05
@@ -16,11 +17,8 @@ grid:
 topo:
   min_depth: 9.5
   source:
-    type: dataset
-    bathymetry_path: /tmp/gebco.nc
-    longitude_coordinate_name: lon
-    latitude_coordinate_name: lat
-    vertical_coordinate_name: elevation
+    type: flat
+    depth: 2000.0
 
 vgrid:
   type: hyperbolic
@@ -38,4 +36,5 @@ case:
 
 forcings:
   date_range: ["2020-01-01 00:00:00", "2020-01-05 00:00:00"]
-  function_name: get_glorys_data_script_for_cli
+  product_name: reference_ocean
+  function_name: get_reference_ocean_data
